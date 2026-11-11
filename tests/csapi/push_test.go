@@ -116,6 +116,9 @@ func checkWokenUp(t *testing.T, csapi *client.CSAPI, syncReq client.SyncReq, fn 
 		}
 		errChan <- nil
 	}()
+	// Wait for sync on every exit path,
+	// otherwise it can fail after test completion and panic.
+	defer func() { <-errChan }()
 	// Try to wait for the sync to actually start, so that we test wakeups
 	select {
 	case <-syncStarted:
@@ -128,7 +131,10 @@ func checkWokenUp(t *testing.T, csapi *client.CSAPI, syncReq client.SyncReq, fn 
 	// Try to wait for the sync to return or timeout after 15 seconds,
 	// as the above tests are using a timeout of 10 seconds
 	select {
-	case err := <-errChan:
+	case err, ok := <-errChan:
+		if !ok {
+			t.Fatalf("sync request exited without a result")
+		}
 		if err != nil {
 			t.Fatal(err)
 		}
