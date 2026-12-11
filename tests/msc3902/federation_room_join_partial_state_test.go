@@ -1991,7 +1991,10 @@ func TestPartialStateJoin(t *testing.T) {
 		}()
 		// Wait for the request on every exit path,
 		// otherwise it can fail after test completion and panic.
-		defer func() { <-jmResponseChan }()
+		defer func() {
+			psjResult.FinishStateRequest()
+			<-jmResponseChan
+		}()
 
 		// wait for the state_ids request to arrive
 		psjResult.AwaitStateIdsRequest(t)
