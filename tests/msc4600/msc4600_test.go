@@ -31,19 +31,10 @@ func TestMSC4600RequiringRemoteSignaturesOnInvites(t *testing.T) {
 	deployment := complement.Deploy(t, 1)
 	defer deployment.Destroy(t)
 
-	hs2 := federation.NewServer(t, deployment,
-		federation.HandleKeyRequests(),
-		federation.HandleInviteRequests(func(pdu gomatrixserverlib.PDU) {
-
-		}),
-		federation.HandleTransactionRequests(
-			func(ev gomatrixserverlib.PDU) {},
-			nil,
-		),
-	)
-	hs2FedCli := hs2.FederationClient(deployment)
+	hs2 := federation.NewServer(t, deployment, federation.HandleKeyRequests())
 	cancel := hs2.Listen()
 	defer cancel()
+	hs2FedCli := hs2.FederationClient(deployment)
 
 	alice := deployment.Register(t, "hs1", helpers.RegistrationOpts{LocalpartSuffix: "alice"})
 	bob := hs2.UserID("bob")
