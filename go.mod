@@ -10,7 +10,7 @@ require (
 	github.com/moby/moby/api v1.57.0
 	github.com/moby/moby/client v0.6.3
 	github.com/sirupsen/logrus v1.10.2
-	github.com/tidwall/gjson v1.20.6
+	github.com/tidwall/gjson v1.20.7
 	github.com/tidwall/sjson v1.2.11
 	golang.org/x/crypto v0.59.0
 	golang.org/x/exp v0.0.0-20230905200255-921286631fa9
