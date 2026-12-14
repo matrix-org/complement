@@ -76,12 +76,11 @@ func TestServerNotices(t *testing.T) {
 	t.Run("Alice can leave the alert room, after joining it", func(t *testing.T) {
 		alice.MustLeaveRoom(t, roomID)
 	})
-	t.Run("After leaving the alert room and on re-invitation, no new room is created", func(t *testing.T) {
+	t.Run("After leaving the alert room, Alice is invited again on the next notice", func(t *testing.T) {
 		sendServerNotice(t, admin, reqBody, nil)
-		newRoomID := syncUntilInvite(t, alice)
-		if roomID != newRoomID {
-			t.Errorf("expected no new room but got one: %s != %s", roomID, newRoomID)
-		}
+		// The invite may be to the room Alice left or to a new one. Synapse
+		// documents that it creates a new room.
+		syncUntilInvite(t, alice)
 	})
 	t.Run("Sending a notice with a transactionID is idempotent", func(t *testing.T) {
 		txnID := "1"
