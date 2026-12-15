@@ -160,7 +160,7 @@ func (tp *TestPackage) Deploy(t ct.TestLike, numServers int) Deployment {
 }
 
 // CleanDeploy deploys the given number of fresh servers, which are never shared with
-// any other test, even when dirty runs are enabled.
+// any other deployment, even when dirty runs are enabled.
 func (tp *TestPackage) CleanDeploy(t ct.TestLike, numServers int) Deployment {
 	t.Helper()
 	blueprint := mapServersToBlueprint(numServers)
