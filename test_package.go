@@ -156,7 +156,13 @@ func (tp *TestPackage) Deploy(t ct.TestLike, numServers int) Deployment {
 	if tp.Config.EnableDirtyRuns {
 		return tp.dirtyDeploy(t, numServers)
 	}
-	// non-dirty deployments below
+	return tp.CleanDeploy(t, numServers)
+}
+
+// CleanDeploy deploys the given number of fresh servers, which are never shared with
+// any other test, even when dirty runs are enabled.
+func (tp *TestPackage) CleanDeploy(t ct.TestLike, numServers int) Deployment {
+	t.Helper()
 	blueprint := mapServersToBlueprint(numServers)
 	timeStartBlueprint := time.Now()
 	if err := tp.complementBuilder.ConstructBlueprintIfNotExist(blueprint); err != nil {
