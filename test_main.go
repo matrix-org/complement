@@ -124,11 +124,11 @@ func Deploy(t ct.TestLike, numServers int) Deployment {
 // CleanDeploy will deploy the given number of *fresh* servers or terminate the test.
 //
 // This is the same as `Deploy`, except that the servers are guaranteed to be dedicated
-// to this deployment: they are never re-used from, or re-used by, other tests, even
-// when `COMPLEMENT_ENABLE_DIRTY_RUNS` is enabled. Use this for tests which do something
-// to a homeserver that would otherwise pollute subsequent tests, e.g. changing its
-// config, stopping/restarting it (which can cause other servers to back off from it
-// over federation), or relying on global state like the user directory being empty.
+// to this deployment (not re-used), even when `COMPLEMENT_ENABLE_DIRTY_RUNS` is
+// enabled. Use this for tests which do something to a homeserver that would otherwise
+// pollute subsequent tests, e.g. changing its config, stopping/restarting (which can
+// cause other homeservers to back off from it over federation), or relying on global
+// state like the user directory being empty.
 //
 // For test consistency and compatibility, deployers should be creating servers that can
 // be referred to as `hs1`, `hs2`, etc as the `hsName` in the `Deployment` interface.
