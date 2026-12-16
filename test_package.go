@@ -156,23 +156,29 @@ func (tp *TestPackage) Deploy(t ct.TestLike, numServers int) Deployment {
 	if tp.Config.EnableDirtyRuns {
 		return tp.dirtyDeploy(t, numServers)
 	}
-	// non-dirty deployments below
+	return tp.CleanDeploy(t, numServers)
+}
+
+// CleanDeploy deploys the given number of fresh servers, which are never shared with
+// any other deployment, even when dirty runs are enabled.
+func (tp *TestPackage) CleanDeploy(t ct.TestLike, numServers int) Deployment {
+	t.Helper()
 	blueprint := mapServersToBlueprint(numServers)
 	timeStartBlueprint := time.Now()
 	if err := tp.complementBuilder.ConstructBlueprintIfNotExist(blueprint); err != nil {
-		ct.Fatalf(t, "Deploy: Failed to construct blueprint: %s", err)
+		ct.Fatalf(t, "CleanDeploy: Failed to construct blueprint: %s", err)
 	}
 	namespace := fmt.Sprintf("%d", atomic.AddUint64(&tp.namespaceCounter, 1))
 	d, err := docker.NewDeployer(namespace, tp.complementBuilder.Config)
 	if err != nil {
-		ct.Fatalf(t, "Deploy: NewDeployer returned error %s", err)
+		ct.Fatalf(t, "CleanDeploy: NewDeployer returned error %s", err)
 	}
 	timeStartDeploy := time.Now()
 	dep, err := d.Deploy(context.Background(), blueprint.Name)
 	if err != nil {
-		ct.Fatalf(t, "Deploy: Deploy returned error %s", err)
+		ct.Fatalf(t, "CleanDeploy: Deploy returned error %s", err)
 	}
-	t.Logf("Deploy times: %v blueprints, %v containers", timeStartDeploy.Sub(timeStartBlueprint), time.Since(timeStartDeploy))
+	t.Logf("CleanDeploy times: %v blueprints, %v containers", timeStartDeploy.Sub(timeStartBlueprint), time.Since(timeStartDeploy))
 	return dep
 }
 

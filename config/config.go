@@ -113,12 +113,14 @@ type Complement struct {
 	// and COMPLEMENT_POST_TEST_SCRIPT are run exactly once, at the end of all tests in the package. The post test script
 	// is run with the test name "COMPLEMENT_ENABLE_DIRTY_RUNS", and failed=false.
 	//
-	// Enabling dirty runs can greatly speed up tests, at the cost of clear server logs and the chance of tests
-	// polluting each other. Tests using `OldDeploy` and blueprints will still have a fresh image for each test.
-	// Fresh images can still be desirable e.g user directory tests need a clean homeserver else search results can
-	// be polluted, tests which can blacklist a server over federation also need isolated deployments to stop failures
-	// impacting other tests. For these reasons, there will always be a way for a test to override this setting and
-	// get a dedicated deployment.
+	// Enabling dirty runs can greatly speed up tests, at the cost of clear server logs
+	// and the chance of tests polluting each other. Tests using `CleanDeploy` or
+	// `OldDeploy` (blueprints) will still have a fresh deployment for each test. Fresh
+	// deployments can still be desirable e.g user directory tests need a clean homeserver
+	// else search results can be polluted, tests which can blacklist a server over
+	// federation also need isolated deployments to stop failures impacting other tests.
+	// For these reasons, there will always be a way for a test to override this setting
+	// and get a dedicated deployment.
 	//
 	// Eventually, dirty runs will become the default running mode of Complement, with an environment variable to
 	// disable this behaviour being added later, once this has stablised.
