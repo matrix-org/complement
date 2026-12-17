@@ -76,12 +76,8 @@ jobs:
       # to do this so we can _be_ the host when running Complement so we can snaffle all the ports. If
       # we run Complement _in_ Docker then we can't -p all high numbered ports which then breaks federation
       # servers which listen on random high numbered ports.
-      - name: "Install Complement Dependencies"
-        run: |
-          go install -v github.com/gotesttools/gotestfmt/v2/cmd/gotestfmt@v2.5.0
-          mkdir .gotestfmt/github -p
-          cp .ci/complement_package.gotpl .gotestfmt/github/package.gotpl
-          gotestfmt -help
+      - name: Install gotestsum
+        run: go install gotest.tools/gotestsum@c4a0df2e75a225d979a444342dd3db752b53619f # v1.13.0
 
       - name: "Checkout corresponding ${{ matrix.homeserver }} branch"
         shell: bash
@@ -131,9 +127,7 @@ jobs:
           DOCKER_BUILDKIT: 1
 
       - run: |
-          set -o pipefail &&
-          ${{ matrix.env }} go test -v -json -tags "${{ matrix.tags }}" -timeout "${{ matrix.timeout }}" ./tests ./tests/csapi ${{ matrix.packages }} | .ci/scripts/gotestfmt
-        shell: bash # required for pipefail to be A Thing. pipefail is required to stop gotestfmt swallowing non-zero exit codes
+          ${{ matrix.env }} gotestsum --format=testname --packages="./tests ./tests/csapi ${{ matrix.packages }}" -- -v -json -tags "${{ matrix.tags }}" -timeout "${{ matrix.timeout }}"
         name: Run Complement Tests
         env:
           COMPLEMENT_BASE_IMAGE: homeserver
