@@ -130,12 +130,15 @@ $ go test -v ./tests/...
 
 ### Getting prettier output
 
-The default output isn't particularly nice to read. You can use [gotestfmt](https://github.com/haveyoudebuggedit/gotestfmt)
-to make this very pretty. To do so, ask for JSON output via `go test -json` then pipe the output to `gotestfmt`.
-If you are doing this in CI, make sure to `set -o pipefail` or else test failures will NOT result in a non-zero exit code
-as `gotestfmt`'s exit code (0 as it successfully printed) will replace the previous commands exit code.
-See Complement's [Github Actions](https://github.com/matrix-org/complement/blob/master/.github/workflows/ci.yaml) file
-for an example of how to do this correctly.
+The default output isn't particularly nice to read. You can use [gotestsum](https://github.com/gotestyourself/gotestsum)
+to make it easier to follow. It wraps `go test`, so pass the packages via `--packages` and any `go test` flags after `--`, e.g.:
+
+```shellsession
+$ gotestsum --format=testname --packages="./tests/..." -- -v -count=1
+```
+
+See Complement's [Github Actions](https://github.com/matrix-org/complement/blob/main/.github/workflows/ci.yaml) file
+for an example of how it is used in CI.
 
 ## Writing tests
 
