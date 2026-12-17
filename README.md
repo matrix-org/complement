@@ -140,45 +140,14 @@ $ gotestsum --format=testname --packages="./tests/..." -- -v -count=1
 See Complement's [Github Actions](https://github.com/matrix-org/complement/blob/main/.github/workflows/ci.yaml) file
 for an example of how it is used in CI.
 
+### Known failures
+
+To track the tests your homeserver does not pass yet, keep a known-failures file in your
+homeserver's repository. See [KNOWN-FAILURES.md](KNOWN-FAILURES.md).
+
 ## Writing tests
 
 To get started developing Complement tests, see [the onboarding documentation](ONBOARDING.md).
-
-### Build tags (test blacklisting)
-
-Complement uses build tags to exclude tests for each homeserver implementation.
-Build tags are comments at the top of the file that look like:
-
-```go
-// +build !dendrite_blacklist
-```
-
-These are implemented as inverted tags, such that specifying the tag results in
-the file not being picked up by `go test`. This serves as a way to exclude
-known-broken tests per implementation.
-
-For example, `apidoc_presence_test.go` has:
-
-```go
-// +build !dendrite_blacklist
-```
-
-and all Dendrite tests run with `-tags="dendrite_blacklist"` to cause this file
-to be skipped. You can run tests with build tags like this:
-
-```
-COMPLEMENT_BASE_IMAGE=complement-synapse:latest go test -v -tags="synapse_blacklist" ./tests/...
-```
-
-This runs Complement with a Synapse HS and ignores tests which Synapse doesn't implement.
-
-The currently known blacklist tags are:
-
-* `synapse_blacklist`
-* `dendrite_blacklist`
-* `conduit_blacklist`
-* `conduwuit_blacklist`
-* `venator_blacklist`
 
 ### Writing tests for unstable MSCs
 
@@ -223,9 +192,9 @@ You can create additional files to separate and organise logical chunks of
 tests. Just be sure each file is named `*_test.go` for `go test` to find it.
 
 Once an MSC is accepted, the tests should be migrated out of the `msc*`
-directory, as the MSC is now considered stable. Consider adding the tests to
-the blacklist of other homeserver implementations (see above section) if they
-don't yet implement the new changes described by the MSC.
+directory, as the MSC is now considered stable. Homeservers which don't yet
+implement the MSC can list the tests in their
+[known-failures file](KNOWN-FAILURES.md).
 
 ## Why 'Complement'?
 

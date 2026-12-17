@@ -15,6 +15,7 @@ import (
 	"github.com/matrix-org/complement/ct"
 	"github.com/matrix-org/complement/helpers"
 	"github.com/matrix-org/complement/internal/docker"
+	complementRuntime "github.com/matrix-org/complement/runtime"
 	"github.com/matrix-org/gomatrixserverlib/spec"
 	"github.com/sirupsen/logrus"
 )
@@ -99,6 +100,17 @@ type TestPackage struct {
 func NewTestPackage(pkgNamespace string) (*TestPackage, error) {
 	cfg := config.NewConfigFromEnvVars(pkgNamespace, "")
 	log.Printf("config: %+v", cfg)
+	// Only a `*_blacklist` build tag sets the homeserver before this point.
+	if complementRuntime.Homeserver != "" {
+		fmt.Printf(
+			"WARNING: the %s_blacklist build tag is deprecated and will be removed. "+
+				"Use a known-failures file instead: see KNOWN-FAILURES.md in the Complement repository.\n",
+			complementRuntime.Homeserver,
+		)
+	} else {
+		// A `*_blacklist` build tag wins over COMPLEMENT_HOMESERVER.
+		complementRuntime.Homeserver = cfg.Homeserver
+	}
 	builder, err := docker.NewBuilder(cfg)
 	if err != nil {
 		return nil, fmt.Errorf("failed to make docker builder: %w", err)

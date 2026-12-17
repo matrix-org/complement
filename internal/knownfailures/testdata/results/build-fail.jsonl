@@ -1,0 +1,3 @@
+{"ImportPath":"example.com/bf_test [example.com/bf.test]","Action":"build-fail"}
+{"Action":"start","Package":"example.com/bf"}
+{"Action":"fail","Package":"example.com/bf","Elapsed":0,"FailedBuild":"example.com/bf_test [example.com/bf.test]"}

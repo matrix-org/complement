@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"math/big"
 	"os"
+	"path/filepath"
 	"regexp"
 	"sort"
 	"strconv"
@@ -142,8 +143,28 @@ type Complement struct {
 	// This can be used to extract, for example, server logs or database files. The script is passed the parameters:
 	// ContainerID, TestName, TestFailed (true/false). When combined with COMPLEMENT_ENABLE_DIRTY_RUNS, the script is
 	// called exactly once at the end of the test suite, and is called with the TestName of "COMPLEMENT_ENABLE_DIRTY_RUNS"
-	// and TestFailed=false.
+	// and TestFailed=false. When this is set, containers are stopped gracefully (SIGTERM, then SIGKILL after one
+	// second) instead of being killed, so the homeserver can flush data such as coverage reports before the script runs.
 	PostTestScript string
+
+	// Name: COMPLEMENT_KNOWN_FAILURES
+	// Default: ""
+	// Description: The absolute path to a known-failures file listing the tests this homeserver does not
+	// pass yet. Setting it turns the feature on: tests marked `skip = true` in the file are not run. The path
+	// must be absolute because each test package runs from its own directory. See KNOWN-FAILURES.md.
+	KnownFailuresFile string
+
+	// Name: COMPLEMENT_SKIP_KNOWN_FAILURES
+	// Default: 0
+	// Description: If 1, every test in the known-failures file is skipped for this run ("fast mode"), not only
+	// those marked `skip = true`. Requires COMPLEMENT_KNOWN_FAILURES. See KNOWN-FAILURES.md.
+	SkipKnownFailures bool
+
+	// Name: COMPLEMENT_HOMESERVER
+	// Default: ""
+	// Description: A short name for the homeserver being tested, e.g. `synapse`. It is used by the few tests
+	// that are specific to one implementation. Any name works and it does not need registering.
+	Homeserver string
 }
 
 var hsRegex = regexp.MustCompile(`COMPLEMENT_BASE_IMAGE_(.+)=(.+)$`)
@@ -159,6 +180,17 @@ func NewConfigFromEnvVars(pkgNamespace, baseImageURI string) *Complement {
 	cfg.EnableDirtyRuns = os.Getenv("COMPLEMENT_ENABLE_DIRTY_RUNS") == "1"
 	cfg.EnvVarsPropagatePrefix = os.Getenv("COMPLEMENT_SHARE_ENV_PREFIX")
 	cfg.PostTestScript = os.Getenv("COMPLEMENT_POST_TEST_SCRIPT")
+	cfg.KnownFailuresFile = os.Getenv("COMPLEMENT_KNOWN_FAILURES")
+	if cfg.KnownFailuresFile != "" && !filepath.IsAbs(cfg.KnownFailuresFile) {
+		// `go test` runs each package from its own directory, so a relative path would
+		// refer to a different file for each package.
+		panic("COMPLEMENT_KNOWN_FAILURES must be an absolute path, got " + cfg.KnownFailuresFile)
+	}
+	cfg.SkipKnownFailures = os.Getenv("COMPLEMENT_SKIP_KNOWN_FAILURES") == "1"
+	if cfg.SkipKnownFailures && cfg.KnownFailuresFile == "" {
+		panic("COMPLEMENT_SKIP_KNOWN_FAILURES=1 requires COMPLEMENT_KNOWN_FAILURES to be set")
+	}
+	cfg.Homeserver = os.Getenv("COMPLEMENT_HOMESERVER")
 	cfg.SpawnHSTimeout = time.Duration(parseEnvWithDefault("COMPLEMENT_SPAWN_HS_TIMEOUT_SECS", 30)) * time.Second
 	if os.Getenv("COMPLEMENT_VERSION_CHECK_ITERATIONS") != "" {
 		fmt.Fprintln(os.Stderr, "Deprecated: COMPLEMENT_VERSION_CHECK_ITERATIONS will be removed in a later version. Use COMPLEMENT_SPAWN_HS_TIMEOUT_SECS instead which does the same thing and is clearer.")

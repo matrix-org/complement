@@ -8,6 +8,7 @@ import (
 	"github.com/matrix-org/complement/b"
 	"github.com/matrix-org/complement/config"
 	"github.com/matrix-org/complement/ct"
+	"github.com/matrix-org/complement/internal/knownfailures"
 )
 
 var (
@@ -75,6 +76,14 @@ func TestMain(m *testing.M, namespace string, customOpts ...opt) {
 	if err != nil {
 		fmt.Printf("Error: %s", err)
 		os.Exit(1)
+	}
+
+	if cfg := testPackage.Config; cfg.KnownFailuresFile != "" {
+		if err := knownfailures.ApplySkips(cfg.KnownFailuresFile, cfg.SkipKnownFailures, os.Stdout); err != nil {
+			fmt.Printf("Error: %s\n", err)
+			testPackage.Cleanup()
+			os.Exit(1)
+		}
 	}
 
 	// Run the cleanup functions even on panic.

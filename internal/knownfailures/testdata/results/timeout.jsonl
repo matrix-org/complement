@@ -1,0 +1,6 @@
+{"Action":"start","Package":"example.com/to"}
+{"Action":"run","Package":"example.com/to","Test":"TestDone"}
+{"Action":"pass","Package":"example.com/to","Test":"TestDone","Elapsed":0}
+{"Action":"run","Package":"example.com/to","Test":"TestHang"}
+{"Action":"run","Package":"example.com/to","Test":"TestHang/sub"}
+{"Action":"fail","Package":"example.com/to","Elapsed":0}

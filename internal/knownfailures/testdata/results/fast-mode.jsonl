@@ -1,0 +1,13 @@
+{"Action":"start","Package":"example.com/fm"}
+{"Action":"start","Package":"example.com/p2"}
+{"Action":"output","Package":"example.com/fm","Output":"known-failures: partial run: fast mode\n"}
+{"Action":"run","Package":"example.com/fm","Test":"TestOK"}
+{"Action":"pass","Package":"example.com/fm","Test":"TestOK","Elapsed":0}
+{"Action":"output","Package":"example.com/fm","Output":"PASS\n"}
+{"Action":"run","Package":"example.com/p2","Test":"TestFine"}
+{"Action":"run","Package":"example.com/p2","Test":"TestFine/sub"}
+{"Action":"pass","Package":"example.com/p2","Test":"TestFine/sub","Elapsed":0}
+{"Action":"pass","Package":"example.com/p2","Test":"TestFine","Elapsed":0}
+{"Action":"output","Package":"example.com/p2","Output":"PASS\n"}
+{"Action":"pass","Package":"example.com/fm","Elapsed":0}
+{"Action":"pass","Package":"example.com/p2","Elapsed":0}
