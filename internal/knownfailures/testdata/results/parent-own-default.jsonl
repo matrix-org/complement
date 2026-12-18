@@ -1,0 +1,23 @@
+{"Action":"start","Package":"example.com/own"}
+{"Action":"run","Package":"example.com/own","Test":"TestOwn"}
+{"Action":"run","Package":"example.com/own","Test":"TestOwn/a"}
+{"Action":"output","Package":"example.com/own","Test":"TestOwn/a","Output":"    own_test.go:10: a failed\n"}
+{"Action":"fail","Package":"example.com/own","Test":"TestOwn/a","Elapsed":0}
+{"Action":"run","Package":"example.com/own","Test":"TestOwn/b"}
+{"Action":"output","Package":"example.com/own","Test":"TestOwn/b","Output":"    own_test.go:11: b failed\n"}
+{"Action":"fail","Package":"example.com/own","Test":"TestOwn/b","Elapsed":0}
+{"Action":"output","Package":"example.com/own","Test":"TestOwn","Output":"    own_test.go:13: assertion after the subtests failed\n"}
+{"Action":"fail","Package":"example.com/own","Test":"TestOwn","Elapsed":0}
+{"Action":"run","Package":"example.com/own","Test":"TestNest"}
+{"Action":"run","Package":"example.com/own","Test":"TestNest/P"}
+{"Action":"run","Package":"example.com/own","Test":"TestNest/P/x"}
+{"Action":"output","Package":"example.com/own","Test":"TestNest/P/x","Output":"    own_test.go:20: x failed\n"}
+{"Action":"fail","Package":"example.com/own","Test":"TestNest/P/x","Elapsed":0}
+{"Action":"output","Package":"example.com/own","Test":"TestNest/P","Output":"    own_test.go:22: P's own assertion failed\n"}
+{"Action":"fail","Package":"example.com/own","Test":"TestNest/P","Elapsed":0}
+{"Action":"output","Package":"example.com/own","Test":"TestNest","Output":"    own_test.go:24: TestNest's own assertion failed\n"}
+{"Action":"fail","Package":"example.com/own","Test":"TestNest","Elapsed":0}
+{"Action":"run","Package":"example.com/own","Test":"TestOther"}
+{"Action":"pass","Package":"example.com/own","Test":"TestOther","Elapsed":0}
+{"Action":"output","Package":"example.com/own","Output":"FAIL\n"}
+{"Action":"fail","Package":"example.com/own","Elapsed":0}

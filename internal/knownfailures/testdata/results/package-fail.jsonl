@@ -1,0 +1,5 @@
+{"Action":"start","Package":"example.com/pf"}
+{"Action":"run","Package":"example.com/pf","Test":"TestOK"}
+{"Action":"pass","Package":"example.com/pf","Test":"TestOK","Elapsed":0}
+{"Action":"output","Package":"example.com/pf","Output":"PASS\n"}
+{"Action":"fail","Package":"example.com/pf","Elapsed":0}

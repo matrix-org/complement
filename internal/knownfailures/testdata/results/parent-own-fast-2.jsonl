@@ -1,0 +1,9 @@
+{"Action":"start","Package":"example.com/own"}
+{"Action":"output","Package":"example.com/own","Output":"known-failures: partial run: fast mode\n"}
+{"Action":"run","Package":"example.com/own","Test":"TestNest"}
+{"Action":"output","Package":"example.com/own","Test":"TestNest","Output":"    own_test.go:24: TestNest's own assertion failed\n"}
+{"Action":"fail","Package":"example.com/own","Test":"TestNest","Elapsed":0}
+{"Action":"run","Package":"example.com/own","Test":"TestOther"}
+{"Action":"pass","Package":"example.com/own","Test":"TestOther","Elapsed":0}
+{"Action":"output","Package":"example.com/own","Output":"FAIL\n"}
+{"Action":"fail","Package":"example.com/own","Elapsed":0}

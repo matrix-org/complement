@@ -30,7 +30,6 @@ import (
 	"time"
 
 	"github.com/matrix-org/complement/internal"
-	complementRuntime "github.com/matrix-org/complement/runtime"
 	"github.com/moby/moby/client"
 
 	"github.com/moby/moby/api/types/container"
@@ -219,23 +218,25 @@ func (d *Deployer) PrintLogs(dep *Deployment) {
 // Destroy a deployment. This will kill all running containers.
 func (d *Deployer) Destroy(dep *Deployment, printServerLogs bool, testName string, failed bool) {
 	for _, hsDep := range dep.HS {
-		if printServerLogs {
-			// If we want the logs we gracefully stop the containers to allow
-			// the logs to be flushed.
+		var err error
+		if printServerLogs || d.config.PostTestScript != "" {
+			// If we want the logs, or a post-test script wants the container's final state
+			// (e.g. coverage data), gracefully stop the container so the homeserver can
+			// flush them: SIGTERM, then SIGKILL after one second.
 			oneSecond := 1
-			_, err := d.Docker.ContainerStop(context.Background(), hsDep.ContainerID, client.ContainerStopOptions{
+			_, err = d.Docker.ContainerStop(context.Background(), hsDep.ContainerID, client.ContainerStopOptions{
 				Timeout: &oneSecond,
 			})
-			if err != nil {
-				log.Printf("Destroy: Failed to destroy container %s : %s\n", hsDep.ContainerID, err)
-			}
-
-			printLogs(d.Docker, hsDep.ContainerID, hsDep.ContainerID)
 		} else {
-			err := complementRuntime.ContainerKillFunc(d.Docker, hsDep.ContainerID)
-			if err != nil {
-				log.Printf("Destroy: Failed to destroy container %s : %s\n", hsDep.ContainerID, err)
-			}
+			_, err = d.Docker.ContainerKill(context.Background(), hsDep.ContainerID, client.ContainerKillOptions{
+				Signal: "SIGKILL",
+			})
+		}
+		if err != nil {
+			log.Printf("Destroy: Failed to destroy container %s : %s\n", hsDep.ContainerID, err)
+		}
+		if printServerLogs {
+			printLogs(d.Docker, hsDep.ContainerID, hsDep.ContainerID)
 		}
 
 		result, err := d.executePostScript(hsDep, testName, failed)

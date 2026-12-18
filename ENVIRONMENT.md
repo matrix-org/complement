@@ -36,6 +36,11 @@ If 1, eligible tests will be provided with reusable deployments rather than a cl
 - Type: `bool`
 - Default: 0
 
+#### `COMPLEMENT_HOMESERVER`
+A short name for the homeserver being tested, e.g. `synapse`. It is used by the few tests that are specific to one implementation. Any name works and it does not need registering.  
+- Type: `string`
+- Default: ""
+
 #### `COMPLEMENT_HOSTNAME_RUNNING_COMPLEMENT`
 The hostname of Complement from the perspective of a Homeserver running inside a container. This can be useful for container runtimes using another hostname to access the host from a container, like Podman that uses `host.containers.internal` instead.  
 - Type: `string`
@@ -49,14 +54,24 @@ A list of semicolon separated host mounts to mount on every container. The struc
 A list of space separated blueprint names to not clean up after running. For example, `one_to_one_room alice` would not delete the homeserver images for the blueprints `alice` and `one_to_one_room`. This can speed up homeserver runs if you frequently run the same base image over and over again. If the base image changes, this should not be set as it means an older version of the base image will be used for the named blueprints.  
 - Type: `[]string`
 
+#### `COMPLEMENT_KNOWN_FAILURES`
+The absolute path to a known-failures file listing the tests this homeserver does not pass yet. Setting it turns the feature on: tests marked `skip = true` in the file are not run. The path must be absolute because each test package runs from its own directory. See KNOWN-FAILURES.md.  
+- Type: `string`
+- Default: ""
+
 #### `COMPLEMENT_POST_TEST_SCRIPT`
-An arbitrary script to execute after a test was executed and before the container is removed. This can be used to extract, for example, server logs or database files. The script is passed the parameters: ContainerID, TestName, TestFailed (true/false). When combined with COMPLEMENT_ENABLE_DIRTY_RUNS, the script is called exactly once at the end of the test suite, and is called with the TestName of "COMPLEMENT_ENABLE_DIRTY_RUNS" and TestFailed=false.  
+An arbitrary script to execute after a test was executed and before the container is removed. This can be used to extract, for example, server logs or database files. The script is passed the parameters: ContainerID, TestName, TestFailed (true/false). When combined with COMPLEMENT_ENABLE_DIRTY_RUNS, the script is called exactly once at the end of the test suite, and is called with the TestName of "COMPLEMENT_ENABLE_DIRTY_RUNS" and TestFailed=false. When this is set, containers are stopped gracefully (SIGTERM, then SIGKILL after one second) instead of being killed, so the homeserver can flush data such as coverage reports before the script runs.  
 - Type: `string`
 - Default: ""
 
 #### `COMPLEMENT_SHARE_ENV_PREFIX`
 If set, all environment variables on the host with this prefix will be shared with every homeserver, with the prefix removed. For example, if the prefix was `FOO_` then setting `FOO_BAR=baz` on the host would translate to `BAR=baz` on the container. Useful for passing through extra Homeserver configuration options without sharing all host environment variables.  
 - Type: `string`
+
+#### `COMPLEMENT_SKIP_KNOWN_FAILURES`
+If 1, every test in the known-failures file is skipped for this run ("fast mode"), not only those marked `skip = true`. Requires COMPLEMENT_KNOWN_FAILURES. See KNOWN-FAILURES.md.  
+- Type: `bool`
+- Default: 0
 
 #### `COMPLEMENT_SPAWN_HS_TIMEOUT_SECS`
 The number of seconds to wait for a Homeserver container to be responsive after starting the container. Responsiveness is detected by `HEALTHCHECK` being healthy *and* the `/versions` endpoint returning 200 OK.  

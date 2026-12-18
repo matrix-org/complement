@@ -1,0 +1,8 @@
+{"Action":"start","Package":"example.com/pn"}
+{"Action":"run","Package":"example.com/pn","Test":"TestBefore"}
+{"Action":"pass","Package":"example.com/pn","Test":"TestBefore","Elapsed":0}
+{"Action":"run","Package":"example.com/pn","Test":"TestPanics"}
+{"Action":"run","Package":"example.com/pn","Test":"TestPanics/sub"}
+{"Action":"fail","Package":"example.com/pn","Test":"TestPanics/sub","Elapsed":0}
+{"Action":"fail","Package":"example.com/pn","Test":"TestPanics","Elapsed":0}
+{"Action":"fail","Package":"example.com/pn","Elapsed":0}

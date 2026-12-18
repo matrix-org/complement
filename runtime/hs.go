@@ -1,11 +1,9 @@
 package runtime
 
 import (
-	"context"
 	"slices"
 
 	"github.com/matrix-org/complement/ct"
-	"github.com/moby/moby/client"
 )
 
 const (
@@ -16,16 +14,8 @@ const (
 	Venator   = "venator"
 )
 
+// Homeserver is the name of the homeserver being tested, or "" if unknown.
 var Homeserver string
-
-// ContainerKillFunc is used to destroy a container, it can be overwritten by Homeserver implementations
-// to e.g. gracefully stop a container.
-var ContainerKillFunc = func(cli *client.Client, containerID string) error {
-	_, err := cli.ContainerKill(context.Background(), containerID, client.ContainerKillOptions{
-		Signal: "SIGKILL",
-	})
-	return err
-}
 
 // Skip the test (via t.Skipf) if the homeserver being tested matches one of the homeservers, else return.
 //
@@ -50,7 +40,7 @@ func SkipIf(t ct.TestLike, hses ...string) {
 		// they ran Complement without a blacklist so it's impossible to know what HS they are
 		// running, warn them.
 		t.Logf(
-			"WARNING: %s called runtime.SkipIf(%v) but Complement doesn't know which HS is running as it was run without a *_blacklist tag: executing test.",
+			"WARNING: %s called runtime.SkipIf(%v) but Complement doesn't know which HS is running as it was run without a *_blacklist tag or COMPLEMENT_HOMESERVER: executing test.",
 			t.Name(), hses,
 		)
 	}
@@ -65,7 +55,7 @@ func SkipUnless(t ct.TestLike, hses ...string) {
 	}
 	if Homeserver == "" {
 		t.Logf(
-			"WARNING: %s called runtime.SkipUnless(%v) but Complement doesn't know which HS is running as it was run without a *_blacklist tag: not executing test.",
+			"WARNING: %s called runtime.SkipUnless(%v) but Complement doesn't know which HS is running as it was run without a *_blacklist tag or COMPLEMENT_HOMESERVER: not executing test.",
 			t.Name(), hses,
 		)
 	}
