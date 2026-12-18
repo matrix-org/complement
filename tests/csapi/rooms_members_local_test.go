@@ -51,7 +51,6 @@ func TestMembersLocal(t *testing.T) {
 		// sytest: Existing members see new members' presence
 		// Split into initial and incremental sync cases in Complement.
 		t.Run("Existing members see new members' presence (in initial sync)", func(t *testing.T) {
-			runtime.SkipIf(t, runtime.Dendrite) // FIXME: https://github.com/matrix-org/matrix-spec/issues/1374
 			// Venator: does not implement presence
 			runtime.SkipIf(t, runtime.Venator)
 			t.Parallel()

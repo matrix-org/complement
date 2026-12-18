@@ -23,7 +23,6 @@ import (
 	"github.com/matrix-org/complement/helpers"
 	"github.com/matrix-org/complement/match"
 	"github.com/matrix-org/complement/must"
-	"github.com/matrix-org/complement/runtime"
 )
 
 // TODO:
@@ -126,7 +125,6 @@ func TestOutboundFederationSend(t *testing.T) {
 // > and so come down `/sync` if there are no gaps. For the gappy sync case the client will have to paginate, but then the same rationale
 // > as above applies.
 func TestNetworkPartitionOrdering(t *testing.T) {
-	runtime.SkipIf(t, runtime.Dendrite) // 500s trying to /backfill
 	deployment := complement.Deploy(t, 1)
 	defer deployment.Destroy(t)
 

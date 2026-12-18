@@ -19,8 +19,6 @@ import (
 // sytest: Can send image in room message
 // sytest: Can fetch images in room
 func TestRoomImageRoundtrip(t *testing.T) {
-	runtime.SkipIf(t, runtime.Dendrite) // FIXME: https://github.com/matrix-org/dendrite/issues/1303
-
 	deployment := complement.Deploy(t, 1)
 	defer deployment.Destroy(t)
 

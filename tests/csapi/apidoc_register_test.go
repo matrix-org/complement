@@ -140,10 +140,6 @@ func TestRegistration(t *testing.T) {
 			}
 		})
 		t.Run("POST /register rejects if user already exists", func(t *testing.T) {
-			// Dendrite: auth is validated before input, meaning the second register request needs to start a fresh
-			// auth session. This conflicts with Synapse, which forbids a second session being started, as it
-			// validates the input before auth. Skip on Dendrite for now.
-			runtime.SkipIf(t, runtime.Dendrite)
 			t.Parallel()
 			reqBody, _ := startUIASession(t, unauthedClient, "post-can-create-a-user-once", "sUp3rs3kr1t", nil)
 			res := unauthedClient.Do(t, "POST", []string{"_matrix", "client", "v3", "register"}, client.WithJSONBody(t, reqBody))
@@ -298,7 +294,7 @@ func TestRegistration(t *testing.T) {
 		// challenge fail if the session is not provided.
 		t.Run("Registration without a session fails", func(t *testing.T) {
 			// Many implementations historically did not enforce this requirement strictly
-			runtime.SkipIf(t, runtime.Synapse, runtime.Dendrite, runtime.Conduit)
+			runtime.SkipIf(t, runtime.Synapse, runtime.Conduit)
 			t.Parallel()
 			reqBody, session := startUIASession(t, unauthedClient, "auth-requires-session", "sUp3rs3kr1t", nil)
 			if session == "" {

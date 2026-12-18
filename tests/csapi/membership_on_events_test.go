@@ -5,7 +5,6 @@ import (
 
 	"github.com/matrix-org/complement/b"
 	"github.com/matrix-org/complement/client"
-	"github.com/matrix-org/complement/runtime"
 	"github.com/matrix-org/gomatrixserverlib/spec"
 
 	"github.com/matrix-org/complement"
@@ -17,8 +16,6 @@ import (
 // Alice sends one message before Bob joins, then one after. Bob reads both messages, and checks the membership state
 // on each.
 func TestMembershipOnEvents(t *testing.T) {
-	runtime.SkipIf(t, runtime.Dendrite) // not yet implemented
-
 	deployment := complement.Deploy(t, 1)
 	defer deployment.Destroy(t)
 

@@ -28,7 +28,6 @@ import (
 	"github.com/matrix-org/complement/helpers"
 	"github.com/matrix-org/complement/match"
 	"github.com/matrix-org/complement/must"
-	"github.com/matrix-org/complement/runtime"
 )
 
 // TODO:
@@ -644,9 +643,6 @@ func TestOutboundFederationEventSizeGetMissingEvents(t *testing.T) {
 // crucially D and E ARE PERSISTED because C exists in-memory.
 // This breaks the auth chain for the room, which matters when doing state resolution.
 func TestCorruptedAuthChain(t *testing.T) {
-	// Dendrite doesn't make exactly the same requests as it seems to fallback to /event_auth.
-	// As this is intended for a synapse bugfix, we'll skip dendrite for now.
-	runtime.SkipIf(t, runtime.Dendrite)
 	deployment := complement.Deploy(t, 1)
 	defer deployment.Destroy(t)
 

@@ -14,8 +14,6 @@ import (
 
 // sytest: Left rooms appear in the leave section of sync
 func TestSyncLeaveSection(t *testing.T) {
-	runtime.SkipIf(t, runtime.Dendrite) // FIXME: https://github.com/matrix-org/dendrite/issues/1323
-
 	deployment := complement.Deploy(t, 1)
 	defer deployment.Destroy(t)
 
@@ -79,7 +77,6 @@ func TestSyncLeaveSection(t *testing.T) {
 
 // sytest: Newly left rooms appear in the leave section of gapped sync
 func TestGappedSyncLeaveSection(t *testing.T) {
-	runtime.SkipIf(t, runtime.Dendrite) // FIXME: https://github.com/matrix-org/dendrite/issues/1323
 	// Venator: rooms are automatically forgotten on leave, which results in conflicting behaviour
 	runtime.SkipIf(t, runtime.Venator)
 
@@ -123,7 +120,6 @@ func TestGappedSyncLeaveSection(t *testing.T) {
 // sytest: Archived rooms only contain history from before the user left
 // ... plus later additions
 func TestArchivedRoomsHistory(t *testing.T) {
-	runtime.SkipIf(t, runtime.Dendrite) // FIXME: https://github.com/matrix-org/dendrite/issues/1323
 	// Venator: rooms are automatically forgotten on leave, which results in conflicting behaviour
 	runtime.SkipIf(t, runtime.Venator)
 
@@ -310,8 +306,6 @@ func TestArchivedRoomsHistory(t *testing.T) {
 //
 // sytest: Previously left rooms don't appear in the leave section of sync
 func TestOlderLeftRoomsNotInLeaveSection(t *testing.T) {
-	runtime.SkipIf(t, runtime.Dendrite) // FIXME: https://github.com/matrix-org/dendrite/issues/1323
-
 	deployment := complement.Deploy(t, 1)
 	defer deployment.Destroy(t)
 
@@ -388,8 +382,6 @@ func TestOlderLeftRoomsNotInLeaveSection(t *testing.T) {
 //
 //	restricted (SYN-662)
 func TestLeaveEventVisibility(t *testing.T) {
-	runtime.SkipIf(t, runtime.Dendrite) // FIXME: https://github.com/matrix-org/dendrite/issues/1323
-
 	// Note: this deviates from the sytest by introducing a second user,
 	//  this user is only meant to keep the room alive,
 	//  as a room with no users may be purged by the server,
@@ -475,8 +467,6 @@ func TestLeaveEventVisibility(t *testing.T) {
 //
 //	even if history_visibility is restricted (riot-web/3462)
 func TestLeaveEventInviteRejection(t *testing.T) {
-	runtime.SkipIf(t, runtime.Dendrite) // FIXME: https://github.com/matrix-org/dendrite/issues/1323
-
 	deployment := complement.Deploy(t, 1)
 	defer deployment.Destroy(t)
 

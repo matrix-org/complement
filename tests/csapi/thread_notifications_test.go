@@ -10,7 +10,6 @@ import (
 	"github.com/matrix-org/complement/b"
 	"github.com/matrix-org/complement/client"
 	"github.com/matrix-org/complement/helpers"
-	"github.com/matrix-org/complement/runtime"
 	"github.com/matrix-org/gomatrixserverlib/spec"
 )
 
@@ -88,7 +87,6 @@ func disableMsc4306PushRules(t *testing.T, user *client.CSAPI) {
 //
 // Notification counts and receipts are handled by bob.
 func TestThreadedReceipts(t *testing.T) {
-	runtime.SkipIf(t, runtime.Dendrite) // not supported
 	deployment := complement.Deploy(t, 1)
 	defer deployment.Destroy(t)
 
@@ -329,7 +327,6 @@ func TestThreadedReceipts(t *testing.T) {
 // Regression test for https://github.com/matrix-org/matrix-spec/issues/1727
 // Servers should always prefer the unthreaded receipt when there is a clash of receipts
 func TestThreadReceiptsInSyncMSC4102(t *testing.T) {
-	runtime.SkipIf(t, runtime.Dendrite) // not supported
 	deployment := complement.Deploy(t, 2)
 	defer deployment.Destroy(t)
 

@@ -447,7 +447,7 @@ func TestDelayedEvents(t *testing.T) {
 
 	t.Run("delayed state events are kept on server restart", func(t *testing.T) {
 		// Spec cannot enforce server restart behaviour
-		runtime.SkipIf(t, runtime.Dendrite, runtime.Conduit, runtime.Conduwuit)
+		runtime.SkipIf(t, runtime.Conduit, runtime.Conduwuit)
 
 		defer cleanupDelayedEvents(t, user)
 
