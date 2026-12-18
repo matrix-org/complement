@@ -21,6 +21,9 @@ func TestMain(m *testing.M) {
 			fmt.Println("Error:", err)
 			os.Exit(1)
 		}
+		// hook_test.go checks that this arrives as package-level output, not as output of the
+		// last test the hook reported as skipped.
+		fmt.Println("fixture: after ApplySkips")
 	}
 	os.Exit(m.Run())
 }

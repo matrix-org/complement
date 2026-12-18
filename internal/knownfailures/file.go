@@ -30,15 +30,54 @@ type File map[string]map[string]Entry
 // Read reads and parses the known-failures file at path. If the file does not exist, the
 // returned error wraps fs.ErrNotExist.
 func Read(path string) (File, error) {
+	f, _, err := readWithLines(path)
+	return f, err
+}
+
+// readWithLines is Read, and also returns the line of each entry in the file, as EntryLines does.
+func readWithLines(path string) (File, map[string]map[string]int, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
-		return nil, fmt.Errorf("known-failures file: %w", err)
+		return nil, nil, fmt.Errorf("known-failures file: %w", err)
 	}
 	f, err := Parse(data)
 	if err != nil {
-		return nil, fmt.Errorf("known-failures file %s: %w", path, err)
+		return nil, nil, fmt.Errorf("known-failures file %s: %w", path, err)
 	}
-	return f, nil
+	return f, EntryLines(data), nil
+}
+
+// EntryLines returns the line number (from 1) of each entry in the text of a known-failures file,
+// as package -> test name -> line. TOML requires an inline table to fit on one line, so each entry
+// is one line. Each line is decoded on its own to find its key, so the key's quoting does not
+// matter. An entry it cannot place, e.g. one written as a sub-table, is missing from the result.
+func EntryLines(data []byte) map[string]map[string]int {
+	lines := map[string]map[string]int{}
+	pkg := ""
+	for i, line := range strings.Split(string(data), "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" || line[0] == '#' {
+			continue
+		}
+		var v map[string]any
+		md, err := toml.Decode(line, &v)
+		if err != nil {
+			continue
+		}
+		keys := md.Keys() // in order of appearance: the line's own key comes first
+		if len(keys) == 0 || len(keys[0]) != 1 {
+			continue
+		}
+		if line[0] == '[' {
+			pkg = keys[0][0]
+			continue
+		}
+		if lines[pkg] == nil {
+			lines[pkg] = map[string]int{}
+		}
+		lines[pkg][keys[0][0]] = i + 1
+	}
+	return lines
 }
 
 // ReadOrEmpty is like Read, but returns an empty File if the file does not exist.
