@@ -148,6 +148,95 @@ func TestUpdateRefuses(t *testing.T) {
 	}
 }
 
+// A parent test which fails for a reason of its own, after its subtests failed, is not recorded
+// by Update. In fast mode its subtests are skipped and it fails alone, and AddFailures records
+// it. Each level of nesting takes one more fast run.
+func TestAddFailuresParentOwnFailure(t *testing.T) {
+	const pkg = "example.com/own"
+	defaultRun := loadResults(t, "parent-own-default.jsonl")
+	f, _, err := Update(File{}, defaultRun, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := (File{pkg: {"TestOwn/a": {}, "TestOwn/b": {}, "TestNest/P/x": {}}}); !reflect.DeepEqual(f, want) {
+		t.Fatalf("Update:\n got %v\nwant %v", f, want)
+	}
+	// An entry with a reason, and an entry for a test which passes in fast mode: AddFailures
+	// neither edits nor removes either of them.
+	f[pkg]["TestOwn/a"] = Entry{Reason: "kept"}
+	f[pkg]["TestOther"] = Entry{}
+
+	steps := []struct {
+		fixture string
+		added   []string
+	}{
+		{"parent-own-fast-1.jsonl", []string{
+			"Unexpected failure|example.com/own|TestNest/P",
+			"Unexpected failure|example.com/own|TestOwn",
+		}},
+		{"parent-own-fast-2.jsonl", []string{"Unexpected failure|example.com/own|TestNest"}},
+		{"parent-own-fast-3.jsonl", nil},
+	}
+	for _, step := range steps {
+		res := loadResults(t, step.fixture)
+		if _, _, err := Update(f, res, false); !errors.Is(err, ErrRefused) {
+			t.Fatalf("%s: Update accepted a fast-mode run: %v", step.fixture, err)
+		}
+		before := f
+		var changes []Finding
+		f, changes, err = AddFailures(f, res)
+		if err != nil {
+			t.Fatalf("%s: %s", step.fixture, err)
+		}
+		assertFindings(t, changes, step.added...)
+		if before[pkg]["TestOwn/a"].Reason != "kept" || len(before[pkg]) != len(f[pkg])-len(step.added) {
+			t.Fatalf("%s: AddFailures modified its input or removed an entry", step.fixture)
+		}
+	}
+	want := File{pkg: {
+		"TestNest":     {},
+		"TestNest/P":   {},
+		"TestNest/P/x": {},
+		"TestOther":    {},
+		"TestOwn":      {},
+		"TestOwn/a":    {Reason: "kept"},
+		"TestOwn/b":    {},
+	}}
+	if !reflect.DeepEqual(f, want) {
+		t.Fatalf("after AddFailures:\n got %v\nwant %v", f, want)
+	}
+
+	// The subtest entries are kept, so a default run still judges them one by one. Here the only
+	// finding is TestOther, which AddFailures added for this test and which passes.
+	findings, err := Check(f, defaultRun, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertFindings(t, findings, "Unexpected pass|example.com/own|TestOther")
+	delete(f[pkg], "TestOther")
+	findings, err = Check(f, defaultRun, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertFindings(t, findings)
+	// And a default update does not undo what AddFailures added.
+	again, changes, err := Update(f, defaultRun, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(changes) > 0 || !reflect.DeepEqual(again, f) {
+		t.Fatalf("default update after AddFailures changed something: %+v", changes)
+	}
+}
+
+func TestAddFailuresRefusesPackageErrors(t *testing.T) {
+	for _, fixture := range []string{"build-fail.jsonl", "timeout.jsonl", "package-fail.jsonl", "panic.jsonl"} {
+		if _, _, err := AddFailures(File{}, loadResults(t, fixture)); !errors.Is(err, ErrRefused) {
+			t.Errorf("%s: want ErrRefused, got %v", fixture, err)
+		}
+	}
+}
+
 func runMain(t *testing.T, stdin string, args ...string) (code int, stdout, stderr string) {
 	t.Helper()
 	var out, errOut bytes.Buffer
@@ -219,8 +308,35 @@ func TestMainCommand(t *testing.T) {
 	if code, _, _ := runMain(t, read("timeout.jsonl"), "update", "--file", path); code != ExitError {
 		t.Errorf("update on timeout: exit %d", code)
 	}
+	// --add-only is only for update, and not with --full.
+	for _, args := range [][]string{{"check", "--add-only", "--file", path}, {"update", "--add-only", "--full", "--file", path}} {
+		if code, _, _ := runMain(t, read("fast-mode.jsonl"), args...); code != ExitError {
+			t.Errorf("%q: exit %d, want %d", args, code, ExitError)
+		}
+	}
+	if code, _, _ := runMain(t, read("timeout.jsonl"), "update", "--add-only", "--file", path); code != ExitError {
+		t.Errorf("update --add-only on timeout: exit %d", code)
+	}
 	after, _ := os.ReadFile(path)
 	if !bytes.Equal(before, after) {
 		t.Errorf("refused update wrote the file")
+	}
+
+	// update --add-only accepts fast mode. It adds the parent with a failure of its own, and keeps
+	// TestFine, which passed.
+	if err := os.WriteFile(path, []byte("[\"example.com/p2\"]\n\"TestFine\" = {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, stdout, stderr = runMain(t, read("parent-own-fast-1.jsonl"), "update", "--add-only", "--file", path)
+	if code != ExitOK || !strings.Contains(stdout, "2 added, 0 removed") {
+		t.Fatalf("update --add-only: exit %d\n%s%s", code, stdout, stderr)
+	}
+	got, err := Read(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := File{"example.com/p2": {"TestFine": {}}, "example.com/own": {"TestOwn": {}, "TestNest/P": {}}}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("update --add-only wrote:\n got %v\nwant %v", got, want)
 	}
 }

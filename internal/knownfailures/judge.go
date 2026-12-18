@@ -164,6 +164,25 @@ func Update(f File, res *Results, full bool) (File, []Finding, error) {
 	if err := refusePartial(res, "update"); err != nil {
 		return nil, nil, err
 	}
+	return update(f, res, full, false)
+}
+
+// AddFailures is Update without removals: it adds an entry for each unexpected failure and
+// changes nothing else. Because it never removes an entry, it accepts results from a partial
+// run (fast mode, -run or -skip), where a test that did not run says nothing about its entry.
+//
+// Its main use is a fast-mode run on a file that Update just wrote. Update records only the
+// failed tests with no failed subtest, so a parent test which fails for a reason of its own, e.g.
+// an assertion after its subtests, is not recorded when its subtests failed too. In fast mode
+// those subtests are skipped, the parent fails alone, and AddFailures records it.
+//
+// It returns the new file and the findings it fixed, or an error wrapping ErrRefused if the
+// results have package errors. f is not modified.
+func AddFailures(f File, res *Results) (File, []Finding, error) {
+	return update(f, res, false, true)
+}
+
+func update(f File, res *Results, full, addOnly bool) (File, []Finding, error) {
 	findings, err := Check(f, res, full)
 	if err != nil {
 		return nil, nil, err
@@ -173,6 +192,7 @@ func Update(f File, res *Results, full bool) (File, []Finding, error) {
 	for pkg, entries := range f {
 		out[pkg] = maps.Clone(entries)
 	}
+	var fixed []Finding
 	var pkgErrs strings.Builder
 	for _, fd := range findings {
 		switch fd.Kind {
@@ -181,8 +201,12 @@ func Update(f File, res *Results, full bool) (File, []Finding, error) {
 				out[fd.Package] = map[string]Entry{}
 			}
 			out[fd.Package][fd.Test] = Entry{}
+			fixed = append(fixed, fd)
 		case UnexpectedPass, StaleEntry:
-			delete(out[fd.Package], fd.Test)
+			if !addOnly {
+				delete(out[fd.Package], fd.Test)
+				fixed = append(fixed, fd)
+			}
 		case PackageError:
 			pkgErrs.WriteString("\n  " + fd.Package + ": " + fd.Detail)
 		}
@@ -195,7 +219,7 @@ func Update(f File, res *Results, full bool) (File, []Finding, error) {
 			delete(out, pkg)
 		}
 	}
-	return out, findings, nil
+	return out, fixed, nil
 }
 
 // WriteUpdateReport writes a human-readable summary of the findings Update fixed to w.

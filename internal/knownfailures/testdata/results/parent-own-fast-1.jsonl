@@ -1,0 +1,15 @@
+{"Action":"start","Package":"example.com/own"}
+{"Action":"output","Package":"example.com/own","Output":"known-failures: partial run: fast mode\n"}
+{"Action":"run","Package":"example.com/own","Test":"TestOwn"}
+{"Action":"output","Package":"example.com/own","Test":"TestOwn","Output":"    own_test.go:13: assertion after the subtests failed\n"}
+{"Action":"fail","Package":"example.com/own","Test":"TestOwn","Elapsed":0}
+{"Action":"run","Package":"example.com/own","Test":"TestNest"}
+{"Action":"run","Package":"example.com/own","Test":"TestNest/P"}
+{"Action":"output","Package":"example.com/own","Test":"TestNest/P","Output":"    own_test.go:22: P's own assertion failed\n"}
+{"Action":"fail","Package":"example.com/own","Test":"TestNest/P","Elapsed":0}
+{"Action":"output","Package":"example.com/own","Test":"TestNest","Output":"    own_test.go:24: TestNest's own assertion failed\n"}
+{"Action":"fail","Package":"example.com/own","Test":"TestNest","Elapsed":0}
+{"Action":"run","Package":"example.com/own","Test":"TestOther"}
+{"Action":"pass","Package":"example.com/own","Test":"TestOther","Elapsed":0}
+{"Action":"output","Package":"example.com/own","Output":"FAIL\n"}
+{"Action":"fail","Package":"example.com/own","Elapsed":0}

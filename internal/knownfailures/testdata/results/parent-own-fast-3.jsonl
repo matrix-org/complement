@@ -1,0 +1,6 @@
+{"Action":"start","Package":"example.com/own"}
+{"Action":"output","Package":"example.com/own","Output":"known-failures: partial run: fast mode\n"}
+{"Action":"run","Package":"example.com/own","Test":"TestOther"}
+{"Action":"pass","Package":"example.com/own","Test":"TestOther","Elapsed":0}
+{"Action":"output","Package":"example.com/own","Output":"PASS\n"}
+{"Action":"pass","Package":"example.com/own","Elapsed":0}
