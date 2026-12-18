@@ -14,7 +14,6 @@ import (
 	"github.com/matrix-org/complement/helpers"
 	"github.com/matrix-org/complement/match"
 	"github.com/matrix-org/complement/must"
-	"github.com/matrix-org/complement/runtime"
 )
 
 func TestRelations(t *testing.T) {
@@ -210,8 +209,6 @@ func TestRelationsPagination(t *testing.T) {
 }
 
 func TestRelationsPaginationSync(t *testing.T) {
-	runtime.SkipIf(t, runtime.Dendrite) // FIXME: https://github.com/matrix-org/dendrite/issues/2944
-
 	deployment := complement.Deploy(t, 1)
 	defer deployment.Destroy(t)
 

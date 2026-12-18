@@ -109,7 +109,6 @@ func TestTentativeEventualJoiningAfterRejecting(t *testing.T) {
 }
 
 func TestSync(t *testing.T) {
-	runtime.SkipIf(t, runtime.Dendrite) // FIXME: https://github.com/matrix-org/dendrite/issues/1324
 	// sytest: Can sync
 	deployment := complement.Deploy(t, 1)
 	defer deployment.Destroy(t)
@@ -164,7 +163,6 @@ func TestSync(t *testing.T) {
 		})
 		// sytest: Newly joined room has correct timeline in incremental sync
 		t.Run("Newly joined room has correct timeline in incremental sync", func(t *testing.T) {
-			runtime.SkipIf(t, runtime.Dendrite) // FIXME: https://github.com/matrix-org/dendrite/issues/1324
 			t.Parallel()
 
 			filterBob := createFilter(t, bob, map[string]interface{}{
@@ -209,7 +207,6 @@ func TestSync(t *testing.T) {
 		})
 		// sytest: Newly joined room includes presence in incremental sync
 		t.Run("Newly joined room includes presence in incremental sync", func(t *testing.T) {
-			runtime.SkipIf(t, runtime.Dendrite) // FIXME: https://github.com/matrix-org/dendrite/issues/1324
 			// Venator: does not implement presence
 			runtime.SkipIf(t, runtime.Venator)
 			roomID := alice.MustCreateRoom(t, map[string]interface{}{"preset": "public_chat"})
@@ -231,7 +228,6 @@ func TestSync(t *testing.T) {
 		})
 		// sytest: Get presence for newly joined members in incremental sync
 		t.Run("Get presence for newly joined members in incremental sync", func(t *testing.T) {
-			runtime.SkipIf(t, runtime.Dendrite) // FIXME: https://github.com/matrix-org/dendrite/issues/1324
 			// Venator: does not implement presence
 			runtime.SkipIf(t, runtime.Venator)
 			roomID := alice.MustCreateRoom(t, map[string]interface{}{"preset": "public_chat"})
@@ -466,7 +462,6 @@ func TestSync(t *testing.T) {
 // Alice should observe that she receives some (though not all) of charlie's
 // events, with the `limited` flag set.
 func TestSyncTimelineGap(t *testing.T) {
-	runtime.SkipIf(t, runtime.Dendrite)
 	// Venator: does not yet implement federation (so this test cannot function)
 	runtime.SkipIf(t, runtime.Venator)
 	deployment := complement.Deploy(t, 1)

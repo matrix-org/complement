@@ -19,8 +19,6 @@ import (
 const pngContentType = "image/png"
 
 func TestAsyncUpload(t *testing.T) {
-	runtime.SkipIf(t, runtime.Dendrite) // Dendrite doesn't support async uploads
-
 	deployment := complement.Deploy(t, 1)
 	defer deployment.Destroy(t)
 

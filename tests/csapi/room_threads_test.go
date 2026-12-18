@@ -11,7 +11,6 @@ import (
 	"github.com/matrix-org/complement/helpers"
 	"github.com/matrix-org/complement/match"
 	"github.com/matrix-org/complement/must"
-	"github.com/matrix-org/complement/runtime"
 )
 
 // A tuple of thread ID + latest event ID to match against.
@@ -32,7 +31,6 @@ func checkResults(t *testing.T, body []byte, expected []string) {
 
 // Test the /threads endpoint.
 func TestThreadsEndpoint(t *testing.T) {
-	runtime.SkipIf(t, runtime.Dendrite) // not supported
 	deployment := complement.Deploy(t, 1)
 	defer deployment.Destroy(t)
 

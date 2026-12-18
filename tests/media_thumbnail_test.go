@@ -46,7 +46,6 @@ func TestLocalPngThumbnail(t *testing.T) {
 	})
 
 	t.Run("test /_matrix/client/v1/media endpoint", func(t *testing.T) {
-		runtime.SkipIf(t, runtime.Dendrite)
 		fetchAndValidateThumbnail(t, alice, uri, true)
 	})
 
@@ -74,7 +73,6 @@ func TestRemotePngThumbnail(t *testing.T) {
 	})
 
 	t.Run("test /_matrix/client/v1/media endpoint", func(t *testing.T) {
-		runtime.SkipIf(t, runtime.Dendrite)
 		fetchAndValidateThumbnail(t, bob, uri, true)
 	})
 
@@ -88,7 +86,6 @@ func TestRemotePngThumbnail(t *testing.T) {
 }
 
 func TestFederationThumbnail(t *testing.T) {
-	runtime.SkipIf(t, runtime.Dendrite)
 	// Venator: does not yet implement federation
 	runtime.SkipIf(t, runtime.Venator)
 

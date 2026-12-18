@@ -65,9 +65,6 @@ func TestRoomCreate(t *testing.T) {
 		})
 		// POST /createRoom makes a room with a topic and writes rich topic representation
 		t.Run("POST /createRoom makes a room with a topic and writes rich topic representation", func(t *testing.T) {
-			// Rich topics not implemented yet on Dendrite
-			runtime.SkipIf(t, runtime.Dendrite)
-
 			t.Parallel()
 
 			roomID := alice.MustCreateRoom(t, map[string]interface{}{
@@ -113,9 +110,6 @@ func TestRoomCreate(t *testing.T) {
 		})
 		// POST /createRoom makes a room with a topic via initial_state overwritten by topic
 		t.Run("POST /createRoom makes a room with a topic via initial_state overwritten by topic", func(t *testing.T) {
-			// Rich topics not implemented yet on Dendrite
-			runtime.SkipIf(t, runtime.Dendrite)
-
 			t.Parallel()
 
 			roomID := alice.MustCreateRoom(t, map[string]interface{}{

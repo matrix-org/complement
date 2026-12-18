@@ -58,9 +58,11 @@ jobs:
 
           - homeserver: Dendrite
             repo: element-hq/dendrite
-            tags: dendrite_blacklist
+            tags: ""
             packages: ""
-            env: "COMPLEMENT_ENABLE_DIRTY_RUNS=1"
+            # Dendrite's known failures live in its repo. Fast mode skips them, so this only fails on regressions.
+            # No dirty runs: Dendrite's own CI generates and checks the file with clean deployments.
+            env: "COMPLEMENT_HOMESERVER=dendrite COMPLEMENT_KNOWN_FAILURES=$GITHUB_WORKSPACE/homeserver/complement-known-failures.toml COMPLEMENT_SKIP_KNOWN_FAILURES=1"
             timeout: 10m
 
     steps:

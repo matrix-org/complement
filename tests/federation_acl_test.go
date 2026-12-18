@@ -13,7 +13,6 @@ import (
 	"github.com/matrix-org/complement/helpers"
 	"github.com/matrix-org/complement/match"
 	"github.com/matrix-org/complement/must"
-	"github.com/matrix-org/complement/runtime"
 	"github.com/matrix-org/complement/should"
 	"github.com/matrix-org/gomatrixserverlib/spec"
 	"github.com/tidwall/gjson"
@@ -21,7 +20,6 @@ import (
 
 // Test for https://github.com/matrix-org/dendrite/issues/3004
 func TestACLs(t *testing.T) {
-	runtime.SkipIf(t, runtime.Dendrite) // needs https://github.com/matrix-org/dendrite/pull/3008
 	// 1. Prepare 3 or more servers. 1st will be room host, 2nd will be blocked with
 	// m.room.server_acl and 3rd server will be affected by this issue. 1st and 2nd
 	// servers don't have to be powered by dendrite.
@@ -131,7 +129,6 @@ func TestACLs(t *testing.T) {
 
 // MSC4163: TestACLsForEDUs checks that ACLs are applied to EDUs (typing notifications and read receipts)
 func TestACLsForEDUs(t *testing.T) {
-	runtime.SkipIf(t, runtime.Dendrite)
 	// 1. Prepare 3 or more servers. 1st will be room host, 2nd will be blocked with
 	// m.room.server_acl and 3rd server will be affected by this issue. 1st and 2nd
 	// servers don't have to be powered by dendrite.

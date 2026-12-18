@@ -40,7 +40,6 @@ var oGraphHtml = fmt.Sprintf(`
 
 // sytest: Test URL preview
 func TestUrlPreview(t *testing.T) {
-	runtime.SkipIf(t, runtime.Dendrite) // FIXME: https://github.com/matrix-org/dendrite/issues/621
 	// Venator: does not allow the use of the unauthenticated media API (always returns M_NOT_FOUND)
 	runtime.SkipIf(t, runtime.Venator)
 

@@ -16,10 +16,6 @@ import (
 
 // TestTxnInEvent checks that the transaction ID is present when getting the event from the /rooms/{roomID}/event/{eventID} endpoint.
 func TestTxnInEvent(t *testing.T) {
-	// Dendrite implementation is broken
-	// See https://github.com/matrix-org/dendrite/issues/3000
-	runtime.SkipIf(t, runtime.Dendrite)
-
 	deployment := complement.Deploy(t, 1)
 	defer deployment.Destroy(t)
 
@@ -72,8 +68,6 @@ func mustHaveTransactionIDForEvent(t *testing.T, roomID, eventID, expectedTxnId 
 
 // TestTxnScopeOnLocalEcho tests that transaction IDs in the sync response are scoped to the device
 func TestTxnScopeOnLocalEcho(t *testing.T) {
-	runtime.SkipIf(t, runtime.Dendrite)
-
 	deployment := complement.Deploy(t, 1)
 	defer deployment.Destroy(t)
 
@@ -114,8 +108,6 @@ func TestTxnScopeOnLocalEcho(t *testing.T) {
 // TestTxnIdempotencyScopedToDevice tests that transaction IDs are scoped to a device
 // and behave as expected across multiple clients if they use the same device ID
 func TestTxnIdempotencyScopedToDevice(t *testing.T) {
-	runtime.SkipIf(t, runtime.Dendrite)
-
 	deployment := complement.Deploy(t, 1)
 	defer deployment.Destroy(t)
 
@@ -214,8 +206,8 @@ func TestTxnIdempotency(t *testing.T) {
 // TestTxnIdWithRefreshToken tests that when a client refreshes its access token,
 // it still gets back a transaction ID in the sync response and idempotency is respected.
 func TestTxnIdWithRefreshToken(t *testing.T) {
-	// Dendrite, Conduit, and Venator don't support refresh tokens yet.
-	runtime.SkipIf(t, runtime.Dendrite, runtime.Conduit, runtime.Venator)
+	// Conduit and Venator don't support refresh tokens yet.
+	runtime.SkipIf(t, runtime.Conduit, runtime.Venator)
 
 	deployment := complement.Deploy(t, 1)
 	defer deployment.Destroy(t)

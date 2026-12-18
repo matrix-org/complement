@@ -926,7 +926,6 @@ func assertCreateEventIsRoomID(t ct.TestLike, client *client.CSAPI, roomID strin
 //     merging of the forwards extremitiy before the gap and the forwards extremity after the gap, so
 //     in other words we apply state resolution to (Alice leave, 250th Charlie display name change).
 func TestMSC4297StateResolutionV2_1_starts_from_empty_set(t *testing.T) {
-	runtime.SkipIf(t, runtime.Dendrite) // needs additional fixes
 	// Venator: does not yet implement federation
 	runtime.SkipIf(t, runtime.Venator)
 	deployment := complement.Deploy(t, 1)
@@ -1109,7 +1108,6 @@ func TestMSC4297StateResolutionV2_1_starts_from_empty_set(t *testing.T) {
 }
 
 func TestMSC4297StateResolutionV2_1_includes_conflicted_subgraph(t *testing.T) {
-	runtime.SkipIf(t, runtime.Dendrite) // needs additional fixes
 	// Venator: does not yet implement federation
 	runtime.SkipIf(t, runtime.Venator)
 	deployment := complement.Deploy(t, 1)
@@ -1366,7 +1364,6 @@ func asEventIDs(pdus []gomatrixserverlib.PDU) []string {
 // when viewing full events. The spec is unclear here so we will hold off on a test for
 // this (or adjusting Synapse).
 func TestMSC4311StrippedStateClientAPI(t *testing.T) {
-	runtime.SkipIf(t, runtime.Dendrite) // does not implement it yet
 	// Venator: does not yet implement federation
 	runtime.SkipIf(t, runtime.Venator)
 	deployment := complement.Deploy(t, 2)
@@ -1501,7 +1498,6 @@ func TestMSC4311StrippedStateClientAPI(t *testing.T) {
 // MSC4311 applies retroactively to any room versions but we're testing room version 12
 // as it *SHOULD* be expected and enforced instead of *MAY*.
 func TestMSC4311FullEventsOnStrippedStateFederation(t *testing.T) {
-	runtime.SkipIf(t, runtime.Dendrite) // does not implement it yet
 	deployment := complement.Deploy(t, 1)
 	defer deployment.Destroy(t)
 
@@ -1659,8 +1655,6 @@ func TestMSC4311RejectInvalidStrippedStateFederation(t *testing.T) {
 	// FIXME: Run these tests after 2027-06-01 (to allow some time for the ecosystem to
 	// adapt and support MSC4311), see https://github.com/element-hq/synapse/issues/19943
 	runtime.SkipIf(t, runtime.Synapse)
-	// does not implement it yet
-	runtime.SkipIf(t, runtime.Dendrite)
 
 	deployment := complement.Deploy(t, 1)
 	defer deployment.Destroy(t)
