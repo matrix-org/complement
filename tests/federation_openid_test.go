@@ -43,6 +43,7 @@ func TestOpenIDUserInfo(t *testing.T) {
 			client.WithJSONBody(t, map[string]interface{}{}),
 		)
 		body := must.MatchResponse(t, res, match.HTTPResponse{
+			StatusCode: http.StatusOK,
 			JSON: []match.JSON{
 				match.JSONKeyTypeEqual("access_token", gjson.String),
 				match.JSONKeyTypeEqual("expires_in", gjson.Number),
