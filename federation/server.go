@@ -627,6 +627,10 @@ func (s *Server) Mux() *mux.Router {
 	return s.mux
 }
 
+func (s *Server) KeyRing() *gomatrixserverlib.KeyRing {
+	return s.keyRing
+}
+
 // Keep track of the ports that we've previously used so that we never use the same port
 // (and therefore the same `server_name`) to two different servers.
 //
