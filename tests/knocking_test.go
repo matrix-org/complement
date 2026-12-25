@@ -339,7 +339,7 @@ func knockOnRoomWithStatus(t *testing.T, c *client.CSAPI, roomID, reason string,
 		serverNameStrings[i] = string(serverName)
 	}
 	query := url.Values{
-		"server_name": serverNameStrings,
+		"via": serverNameStrings,
 	}
 
 	// Knock on the room
