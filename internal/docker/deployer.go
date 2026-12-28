@@ -107,6 +107,17 @@ func (d *Deployer) CreateDirtyServer(hsName string) (*HomeserverDeployment, erro
 		// This gives better context for when `bind: address already in use` errors happen.
 		printPortBindingsOfAllComplementContainers(d.Docker, "While dirty deploying "+containerName)
 
+		if hsDeployment != nil && hsDeployment.ContainerID != "" {
+			// Dirty containers have a fixed name. If we left this one behind, every later test in
+			// the package which needs this server would fail with "container name already in use".
+			_, removeErr := d.Docker.ContainerRemove(context.Background(), hsDeployment.ContainerID, client.ContainerRemoveOptions{
+				Force: true,
+			})
+			if removeErr != nil {
+				log.Printf("CreateDirtyServer: Failed to remove container %s : %s\n", hsDeployment.ContainerID, removeErr)
+			}
+		}
+
 		return nil, fmt.Errorf("CreateDirtyServer: Failed to deploy image %v : %w", baseImageURI, err)
 	}
 	return hsDeployment, nil
