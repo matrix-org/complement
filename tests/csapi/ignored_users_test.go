@@ -122,11 +122,14 @@ func TestIgnoreUserAfterTheirEventsWereSent(t *testing.T) {
 
 		// Helper function: does a given response have all the expected message events?
 		hasMessages := func(eventIDs ...interface{}) match.JSON {
+
+		// helper function: does a given response have all the expected message events?
+		hasMessages := func(eventIDs ...interface{}) match.JSON {
 			return match.JSONCheckOff(roomPath+".timeline.events", eventIDs, match.CheckOffMapper(
 				func(ev gjson.Result) interface{} { return ev.Get("event_id").Str },
 			))
 		}
-		// Helper function: does a given response have all the expected membership events?
+		// helper function: does a given response have all the expected membership events?
 		hasAllMembers := func() match.JSON {
 			return match.JSONCheckOff(
 				roomPath+".state.events",
@@ -157,6 +160,8 @@ func TestIgnoreUserAfterTheirEventsWereSent(t *testing.T) {
 
 	// Perform a sync without a `since` token. Invites from ignored users
 	// should not be included.
+	// Perform a sync without a `since` token. Invites from invited users
+	// should not be included.
 	// sytest: Ignore invite in full sync
 	t.Run("Ignore invite in full sync", func(t *testing.T) {
 		alice := deployment.Register(t, "hs1", helpers.RegistrationOpts{LocalpartSuffix: "alice"})
@@ -168,11 +173,14 @@ func TestIgnoreUserAfterTheirEventsWereSent(t *testing.T) {
 		mustIgnoreUser(t, alice, bob.UserID)
 
 		// Perform a full sync.
+		// Perform a full sync.
 		syncBody, _ := alice.MustSync(t, client.SyncReq{})
 		must.MatchGJSON(t, syncBody, match.JSONKeyMissing("rooms.invite."+client.GjsonEscape(roomID)))
 	})
 
 	// Perform a sync with a `since` token. Invites from ignored users should
+	// not be included.
+	// Perform a sync with a `since` token. Invites from invited users should
 	// not be included.
 	// sytest: Ignore invite in incremental sync
 	t.Run("Ignore invite in incremental sync", func(t *testing.T) {
@@ -185,6 +193,7 @@ func TestIgnoreUserAfterTheirEventsWereSent(t *testing.T) {
 		alice.MustSyncUntil(t, client.SyncReq{Since: sinceBeforeInvite}, client.SyncInvitedTo(alice.UserID, roomID))
 		mustIgnoreUser(t, alice, bob.UserID)
 
+		// Perform an incremental sync.
 		// Perform an incremental sync.
 		syncBody, _ := alice.MustSync(t, client.SyncReq{Since: sinceBeforeInvite})
 		must.MatchGJSON(t, syncBody, match.JSONKeyMissing("rooms.invite."+client.GjsonEscape(roomID)))
