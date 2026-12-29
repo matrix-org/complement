@@ -39,21 +39,8 @@ func TestInviteFromIgnoredUsersDoesNotAppearInSync(t *testing.T) {
 	// Alice waits to see the join event.
 	alice.MustSyncUntil(t, client.SyncReq{}, client.SyncJoinedTo(alice.UserID, publicRoom))
 
-	// Alice ignores Bob.
-	alice.MustSetGlobalAccountData(t, "m.ignored_user_list", map[string]interface{}{
-		"ignored_users": map[string]interface{}{
-			bob.UserID: map[string]interface{}{},
-		},
-	})
-
-	// Alice waits to see that the ignore was successful.
-	sinceJoinedAndIgnored := alice.MustSyncUntil(t, client.SyncReq{}, client.SyncGlobalAccountDataHas(
-		func(ev gjson.Result) bool {
-			t.Logf("%s\n", ev.Raw)
-			return ev.Get("type").Str == "m.ignored_user_list" &&
-				ev.Get("content.ignored_users."+client.GjsonEscape(bob.UserID)).Exists()
-		},
-	))
+	// Alice ignores Bob, and waits to see that the ignore was successful.
+	sinceJoinedAndIgnored := mustIgnoreUser(t, alice, bob.UserID)
 
 	// Bob invites Alice to a private room.
 	bobRoom := bob.MustCreateRoom(t, map[string]interface{}{
@@ -95,7 +82,7 @@ func TestInviteFromIgnoredUsersDoesNotAppearInSync(t *testing.T) {
 
 // Test that ignoring a user also applies to what that user sent before being ignored: a new sync
 // leaves out their messages (but not their state events) and their pending invites.
-// https://spec.matrix.org/v1.18/client-server-api/#ignoring-users
+// https://spec.matrix.org/v1.20/client-server-api/#ignoring-users
 func TestIgnoreUserAfterTheirEventsWereSent(t *testing.T) {
 	deployment := complement.Deploy(t, 1)
 	defer deployment.Destroy(t)
@@ -122,7 +109,7 @@ func TestIgnoreUserAfterTheirEventsWereSent(t *testing.T) {
 		chrisMessage := sendMessage(chris, "Message")
 		alice.MustSyncUntil(t, client.SyncReq{}, client.SyncTimelineHasEventID(roomID, chrisMessage))
 
-		// With this filter the timeline holds only messages, so all memberships are in the state.
+		// Filter out event types we don't care about.
 		filterID := createFilter(t, alice, map[string]interface{}{
 			"account_data": map[string]interface{}{"types": []string{"m.ignored_user_list"}},
 			"presence":     map[string]interface{}{"types": []string{}},
@@ -132,11 +119,14 @@ func TestIgnoreUserAfterTheirEventsWereSent(t *testing.T) {
 			},
 		})
 		roomPath := "rooms.join." + client.GjsonEscape(roomID)
+
+		// Helper function: does a given response have all the expected message events?
 		hasMessages := func(eventIDs ...interface{}) match.JSON {
 			return match.JSONCheckOff(roomPath+".timeline.events", eventIDs, match.CheckOffMapper(
 				func(ev gjson.Result) interface{} { return ev.Get("event_id").Str },
 			))
 		}
+		// Helper function: does a given response have all the expected membership events?
 		hasAllMembers := func() match.JSON {
 			return match.JSONCheckOff(
 				roomPath+".state.events",
@@ -165,6 +155,8 @@ func TestIgnoreUserAfterTheirEventsWereSent(t *testing.T) {
 		must.MatchGJSON(t, syncBody, hasMessages(chrisMessage))
 	})
 
+	// Perform a sync without a `since` token. Invites from ignored users
+	// should not be included.
 	// sytest: Ignore invite in full sync
 	t.Run("Ignore invite in full sync", func(t *testing.T) {
 		alice := deployment.Register(t, "hs1", helpers.RegistrationOpts{LocalpartSuffix: "alice"})
@@ -175,10 +167,13 @@ func TestIgnoreUserAfterTheirEventsWereSent(t *testing.T) {
 		alice.MustSyncUntil(t, client.SyncReq{}, client.SyncInvitedTo(alice.UserID, roomID))
 		mustIgnoreUser(t, alice, bob.UserID)
 
+		// Perform a full sync.
 		syncBody, _ := alice.MustSync(t, client.SyncReq{})
 		must.MatchGJSON(t, syncBody, match.JSONKeyMissing("rooms.invite."+client.GjsonEscape(roomID)))
 	})
 
+	// Perform a sync with a `since` token. Invites from ignored users should
+	// not be included.
 	// sytest: Ignore invite in incremental sync
 	t.Run("Ignore invite in incremental sync", func(t *testing.T) {
 		alice := deployment.Register(t, "hs1", helpers.RegistrationOpts{LocalpartSuffix: "alice"})
@@ -190,20 +185,22 @@ func TestIgnoreUserAfterTheirEventsWereSent(t *testing.T) {
 		alice.MustSyncUntil(t, client.SyncReq{Since: sinceBeforeInvite}, client.SyncInvitedTo(alice.UserID, roomID))
 		mustIgnoreUser(t, alice, bob.UserID)
 
+		// Perform an incremental sync.
 		syncBody, _ := alice.MustSync(t, client.SyncReq{Since: sinceBeforeInvite})
 		must.MatchGJSON(t, syncBody, match.JSONKeyMissing("rooms.invite."+client.GjsonEscape(roomID)))
 	})
 }
 
-// mustIgnoreUser makes `user` ignore only `ignoredUserID` and waits until that shows up in /sync.
-func mustIgnoreUser(t *testing.T, user *client.CSAPI, ignoredUserID string) {
+// mustIgnoreUser makes `user` ignore `ignoredUserID` and waits until that shows up in /sync.
+// Returns the `next_batch` token of that sync.
+func mustIgnoreUser(t *testing.T, user *client.CSAPI, ignoredUserID string) string {
 	t.Helper()
 	user.MustSetGlobalAccountData(t, "m.ignored_user_list", map[string]interface{}{
 		"ignored_users": map[string]interface{}{
 			ignoredUserID: map[string]interface{}{},
 		},
 	})
-	user.MustSyncUntil(t, client.SyncReq{}, client.SyncGlobalAccountDataHas(func(ev gjson.Result) bool {
+	return user.MustSyncUntil(t, client.SyncReq{}, client.SyncGlobalAccountDataHas(func(ev gjson.Result) bool {
 		return ev.Get("type").Str == "m.ignored_user_list" &&
 			ev.Get("content.ignored_users."+client.GjsonEscape(ignoredUserID)).Exists()
 	}))
