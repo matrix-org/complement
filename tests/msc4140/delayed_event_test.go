@@ -42,7 +42,7 @@ func TestDelayedEvents(t *testing.T) {
 	// Even though we're only deploying a single homeserver, a dirty deployment will
 	// re-use any deployment >= to the number of homeservers requested so we could still
 	// run into problems.
-	deployment := complement.Deploy(t, 1)
+	deployment := complement.CleanDeploy(t, 1)
 	defer deployment.Destroy(t)
 
 	user := deployment.Register(t, hsName, helpers.RegistrationOpts{})
