@@ -517,7 +517,7 @@ func TestDelayedEvents(t *testing.T) {
 			// We should see at-least one less than we had before the restart (the first
 			// delayed event should have been sent). Other delayed events may have been sent
 			// by the time the server actually came back up.
-			delayedEventsNumberLessThan(numberOfDelayedEvents-1),
+			delayedEventsNumberLessThan(numberOfDelayedEvents),
 		)
 		// Capture whatever number of delayed events are remaining after the server restart.
 		remainingDelayedEventCount := countDelayedEvents(t, delayedEventResponse)
