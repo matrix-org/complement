@@ -242,15 +242,7 @@ func TestPartialStateJoin(t *testing.T) {
 		return syncToken
 	}
 
-	// Since we're restarting the deployment (stopping/starting the server), use a clean
-	// deployment (rather than the shared one) to avoid polluting/affecting subsequent
-	// tests. While this server is stopped, other homeservers may see it as offline and
-	// back off from federating with it, causing subsequent federation tests to fail.
-	//
-	// Even though we're only deploying a single homeserver, a dirty deployment will
-	// re-use any deployment >= to the number of homeservers requested so we could still
-	// run into problems.
-	deployment := complement.CleanDeploy(t, 1)
+	deployment := complement.Deploy(t, 1)
 	defer deployment.Destroy(t)
 
 	// Test that an eager (i.e. NOT lazy-loading members) /sync request made during a
@@ -1210,6 +1202,17 @@ func TestPartialStateJoin(t *testing.T) {
 	// middle. (But this test is slightly simpler: it doesn't lazy-sync before
 	// eager-syncing, and doesn't send a message to the partial-state room.)
 	t.Run("PartialStateJoinContinuesAfterRestart", func(t *testing.T) {
+		// Since we're restarting the deployment (stopping/starting the server), use a clean
+		// deployment (rather than the shared one) to avoid polluting/affecting subsequent
+		// tests. While this server is stopped, other homeservers may see it as offline and
+		// back off from federating with it, causing subsequent federation tests to fail.
+		//
+		// Even though we're only deploying a single homeserver, a dirty deployment will
+		// re-use any deployment >= to the number of homeservers requested so we could still
+		// run into problems.
+		deployment := complement.CleanDeploy(t, 1)
+		defer deployment.Destroy(t)
+
 		alice := deployment.Register(t, "hs1", helpers.RegistrationOpts{
 			LocalpartSuffix: "t12alice",
 		})
