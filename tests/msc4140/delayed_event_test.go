@@ -624,7 +624,7 @@ func delayedEventsNumberEqual(wantNumber int) delayedEventsCheckOpt {
 	}
 }
 
-// delayedEventsNumberLessThan returns a check option that checks if the number of delayed events
+// delayedEventsNumberGreaterThan returns a check option that checks if the number of delayed events
 // is greater than the given number.
 func delayedEventsNumberGreaterThan(target int) delayedEventsCheckOpt {
 	return func(res *http.Response) error {
