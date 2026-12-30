@@ -446,6 +446,9 @@ func TestDelayedEvents(t *testing.T) {
 	})
 
 	t.Run("delayed state events are kept on server restart", func(t *testing.T) {
+		// Spec cannot enforce server restart behaviour
+		runtime.SkipIf(t, runtime.Conduit, runtime.Conduwuit)
+
 		// Since we're stopping/starting the server, use a clean deployment (rather than the
 		// shared one) to avoid polluting/affecting subsequent tests. While this server is
 		// stopped, other homeservers may see it as offline and back off from federating with
@@ -457,8 +460,10 @@ func TestDelayedEvents(t *testing.T) {
 		deployment := complement.CleanDeploy(t, 1)
 		defer deployment.Destroy(t)
 
-		// Spec cannot enforce server restart behaviour
-		runtime.SkipIf(t, runtime.Conduit, runtime.Conduwuit)
+		user := deployment.Register(t, hsName, helpers.RegistrationOpts{})
+		roomID := user.MustCreateRoom(t, map[string]interface{}{
+			"preset": "public_chat",
+		})
 
 		defer cleanupDelayedEvents(t, user)
 
