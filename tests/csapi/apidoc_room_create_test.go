@@ -14,6 +14,41 @@ import (
 	"github.com/matrix-org/complement/runtime"
 )
 
+// matchCreateRoomNumericVersionRejectionErrcode matches error responses for POST /createRoom
+// when room_version is a JSON number instead of a string. Servers may return M_BAD_JSON
+// if they validate after a lenient decode, or M_NOT_JSON if strongly typed decoding fails.
+func matchCreateRoomNumericVersionRejectionErrcode() match.JSON {
+	return match.AnyOf(
+		match.JSONKeyEqual("errcode", "M_BAD_JSON"),
+		match.JSONKeyEqual("errcode", "M_NOT_JSON"),
+	)
+}
+
+func TestCreateRoomNumericVersionRejectionErrcode(t *testing.T) {
+	t.Parallel()
+	matcher := matchCreateRoomNumericVersionRejectionErrcode()
+	for _, tc := range []struct {
+		name string
+		body string
+	}{
+		{
+			name: "M_BAD_JSON",
+			body: `{"errcode":"M_BAD_JSON","error":"room version must be a string"}`,
+		},
+		{
+			name: "M_NOT_JSON",
+			body: `{"errcode":"M_NOT_JSON","error":"failed to parse body as JSON: json: unable to unmarshal JSON number into Go id.RoomVersion within \"/room_version\""}`,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			if err := matcher(gjson.Parse(tc.body)); err != nil {
+				t.Fatalf("expected %s to be an acceptable rejection errcode: %v", tc.name, err)
+			}
+		})
+	}
+}
+
 func TestRoomCreate(t *testing.T) {
 	deployment := complement.Deploy(t, 1)
 	defer deployment.Destroy(t)
@@ -189,7 +224,7 @@ func TestRoomCreate(t *testing.T) {
 			must.MatchResponse(t, res, match.HTTPResponse{
 				StatusCode: 400,
 				JSON: []match.JSON{
-					match.JSONKeyEqual("errcode", "M_BAD_JSON"),
+					matchCreateRoomNumericVersionRejectionErrcode(),
 				},
 			})
 		})
