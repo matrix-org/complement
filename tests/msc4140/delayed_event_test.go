@@ -34,6 +34,14 @@ const (
 // it is implemented in a homeserver.
 
 func TestDelayedEvents(t *testing.T) {
+	// Since we're stopping/starting the server, use a clean deployment (rather than the
+	// shared one) to avoid polluting/affecting subsequent tests. While this server is
+	// stopped, other homeservers may see it as offline and back off from federating with
+	// it, causing subsequent federation tests to fail.
+	//
+	// Even though we're only deploying a single homeserver, a dirty deployment will
+	// re-use any deployment >= to the number of homeservers requested so we could still
+	// run into problems.
 	deployment := complement.Deploy(t, 1)
 	defer deployment.Destroy(t)
 
