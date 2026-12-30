@@ -17,40 +17,33 @@ import (
 
 // Test that to-device messages can go from one homeserver to another.
 func TestToDeviceMessagesOverFederation(t *testing.T) {
-	// Since we're stopping/starting the server, use a clean deployment (rather than the
-	// shared one) to avoid polluting/affecting subsequent tests. While this server is
-	// stopped, other homeservers may see it as offline and back off from federating with
-	// it, causing subsequent federation tests to fail.
-	deployment := complement.CleanDeploy(t, 2)
-	defer deployment.Destroy(t)
-
 	testCases := []struct {
 		name            string
-		makeUnreachable func(t *testing.T)
-		makeReachable   func(t *testing.T)
+		makeUnreachable func(t *testing.T, deployment complement.Deployment)
+		makeReachable   func(t *testing.T, deployment complement.Deployment)
 	}{
 		{
 			name:            "good connectivity",
-			makeUnreachable: func(t *testing.T) {},
-			makeReachable:   func(t *testing.T) {},
+			makeUnreachable: func(t *testing.T, deployment complement.Deployment) {},
+			makeReachable:   func(t *testing.T, deployment complement.Deployment) {},
 		},
 		{
 			// cut networking but keep in-memory state
 			name: "interrupted connectivity",
-			makeUnreachable: func(t *testing.T) {
+			makeUnreachable: func(t *testing.T, deployment complement.Deployment) {
 				deployment.StopServer(t, "hs2")
 			},
-			makeReachable: func(t *testing.T) {
+			makeReachable: func(t *testing.T, deployment complement.Deployment) {
 				deployment.StartServer(t, "hs2")
 			},
 		},
 		{
 			// interesting because this nukes memory
 			name: "stopped server",
-			makeUnreachable: func(t *testing.T) {
+			makeUnreachable: func(t *testing.T, deployment complement.Deployment) {
 				deployment.StopServer(t, "hs2")
 			},
-			makeReachable: func(t *testing.T) {
+			makeReachable: func(t *testing.T, deployment complement.Deployment) {
 				// kick over the sending server first to see if the server
 				// remembers to resend on startup
 				deployment.StopServer(t, "hs1")
@@ -64,6 +57,16 @@ func TestToDeviceMessagesOverFederation(t *testing.T) {
 	for _, tc := range testCases {
 		tc := tc
 		t.Run(tc.name, func(t *testing.T) {
+			// Since we're stopping/starting the server, use a clean deployment (rather than the
+			// shared one) to avoid polluting/affecting subsequent tests. While this server is
+			// stopped, other homeservers may see it as offline and back off from federating with
+			// it, causing subsequent federation tests to fail.
+			//
+			// We deploy within the subtest (instead of once at the top) as we also want this
+			// protection across subtests
+			deployment := complement.CleanDeploy(t, 2)
+			defer deployment.Destroy(t)
+
 			alice := deployment.Register(t, "hs1", helpers.RegistrationOpts{
 				LocalpartSuffix: "alice",
 			})
@@ -79,7 +82,7 @@ func TestToDeviceMessagesOverFederation(t *testing.T) {
 				"my_key": "my_value",
 			}
 
-			tc.makeUnreachable(t)
+			tc.makeUnreachable(t, deployment)
 
 			alice.MustSendToDeviceMessages(t, "my.test.type", map[string]map[string]map[string]interface{}{
 				bob.UserID: {
@@ -106,7 +109,7 @@ func TestToDeviceMessagesOverFederation(t *testing.T) {
 			// This is too nice of us given in the real world no grace is provided..
 			time.Sleep(time.Second)
 
-			tc.makeReachable(t)
+			tc.makeReachable(t, deployment)
 
 			bob.MustSyncUntil(t, client.SyncReq{Since: bobSince}, func(clientUserID string, topLevelSyncJSON gjson.Result) error {
 				t.Logf("%s", topLevelSyncJSON.Raw)
