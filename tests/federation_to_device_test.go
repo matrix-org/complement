@@ -17,7 +17,11 @@ import (
 
 // Test that to-device messages can go from one homeserver to another.
 func TestToDeviceMessagesOverFederation(t *testing.T) {
-	deployment := complement.Deploy(t, 2)
+	// Since we're stopping/starting the server, use a clean deployment (rather than the
+	// shared one) to avoid polluting/affecting subsequent tests. While this server is
+	// stopped, other homeservers may see it as offline and back off from federating with
+	// it, causing subsequent federation tests to fail.
+	deployment := complement.CleanDeploy(t, 2)
 	defer deployment.Destroy(t)
 
 	testCases := []struct {
