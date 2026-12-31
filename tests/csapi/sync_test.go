@@ -767,10 +767,8 @@ func checkJoinFieldsExist(t *testing.T, res gjson.Result, roomID string) {
 	room := res.Get("rooms.join." + client.GjsonEscape(roomID))
 	timeline := room.Get("timeline")
 	if timeline.Exists() {
-		for _, x := range []string{"events", "limited"} {
-			if !timeline.Get(x).Exists() {
-				t.Errorf("timeline %s does not exist", x)
-			}
+		if !timeline.Get("events").Exists() {
+			t.Errorf("timeline events do not exist")
 		}
 	}
 	state := room.Get("state")
@@ -791,6 +789,22 @@ func checkJoinFieldsExist(t *testing.T, res gjson.Result, roomID string) {
 			t.Errorf("ephemeral events is not an array")
 		}
 	}
+}
+
+func TestCheckJoinFieldsExist(t *testing.T) {
+	roomID := "!room:example.org"
+
+	t.Run("timeline without limited", func(t *testing.T) {
+		t.Parallel()
+		res := gjson.Parse(`{"rooms":{"join":{"` + roomID + `":{"timeline":{"events":[]}}}}}`)
+		checkJoinFieldsExist(t, res, roomID)
+	})
+
+	t.Run("timeline with limited", func(t *testing.T) {
+		t.Parallel()
+		res := gjson.Parse(`{"rooms":{"join":{"` + roomID + `":{"timeline":{"events":[],"limited":false}}}}}`)
+		checkJoinFieldsExist(t, res, roomID)
+	})
 }
 
 // usersInPresenceEvents checks that all users are present in presence.events. If the users list is empty,
