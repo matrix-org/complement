@@ -230,7 +230,7 @@ func (c *CSAPI) JoinRoom(t ct.TestLike, roomIDOrAlias string, serverNames []spec
 		serverNameStrings[i] = string(serverName)
 	}
 	query := url.Values{
-		"server_name": serverNameStrings,
+		"via": serverNameStrings,
 	}
 	// join the room
 	return c.Do(
